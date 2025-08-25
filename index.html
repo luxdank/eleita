@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Igreja Conectar - Adolescentes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #A0826D;
+            --secondary-color: #D4AF37;
+            --accent-color: #E8C4A0;
+            --light-color: #F8F5F2;
+            --dark-color: #3E2723;
+            --white: #FFFFFF;
+            --shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #F8F5F2 0%, #E8C4A0 100%);
+            color: var(--dark-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #8B6F47 100%);
+            color: var(--white);
+            padding: 30px;
+            text-align: center;
+            border-radius: var(--radius);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(45deg);
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+        }
+
+        header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            font-weight: 300;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tabs {
+            display: flex;
+            background-color: var(--white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 150px;
+            padding: 18px 15px;
+            text-align: center;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tab:hover {
+            background-color: rgba(160, 130, 109, 0.1);
+        }
+
+        .tab.active {
+            background-color: var(--light-color);
+            border-bottom-color: var(--secondary-color);
+            color: var(--dark-color);
+        }
+
+        .tab i {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+        }
+
+        .tab-content {
+            display: none;
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            min-height: 500px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .card p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .card .date {
+            font-size: 0.9rem;
+            color: #888;
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #8B6F47 100%);
+            color: var(--white);
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 8px rgba(160, 130, 109, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(160, 130, 109, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #B8941F 100%);
+            box-shadow: 0 4px 8px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 12px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #F44336 0%, #D32F2F 100%);
+            box-shadow: 0 4px 8px rgba(244, 67, 54, 0.3);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 6px 12px rgba(244, 67, 54, 0.4);
+        }
+
+        .btn-close {
+            background: rgba(244, 67, 54, 0.9);
+            color: var(--white);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(244, 67, 54, 0.3);
+            margin-left: auto;
+        }
+
+        .btn-close:hover {
+            background: rgba(244, 67, 54, 1);
+            transform: rotate(90deg);
+            box-shadow: 0 6px 12px rgba(244, 67, 54, 0.4);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: var(--light-color);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(160, 130, 109, 0.2);
+            background-color: var(--white);
+        }
+
+        .leader-panel {
+            display: none;
+            background: linear-gradient(135deg, var(--white) 0%, var(--light-color) 100%);
+            padding: 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+            border: 2px solid var(--accent-color);
+        }
+
+        .leader-panel.active {
+            display: block;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .leader-login {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #8B6F47 100%);
+            color: var(--white);
+            padding: 25px;
+            border-radius: var(--radius);
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .leader-login h3 {
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .login-form {
+            display: flex;
+            gap: 15px;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .login-form input {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+        }
+
+        .leader-panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .leader-panel-header h2 {
+            color: var(--primary-color);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 0;
+        }
+
+        .leader-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--accent-color);
+            flex-wrap: wrap;
+        }
+
+        .leader-tab {
+            padding: 12px 20px;
+            margin-right: 5px;
+            background-color: var(--light-color);
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--primary-color);
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .leader-tab:hover {
+            background-color: var(--accent-color);
+        }
+
+        .leader-tab.active {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border-bottom-color: var(--secondary-color);
+        }
+
+        .leader-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .leader-content.active {
+            display: block;
+        }
+
+        .leader-section {
+            background-color: var(--white);
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .leader-section h4 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--accent-color);
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #B8941F 100%);
+            color: var(--white);
+            padding: 18px 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            max-width: 350px;
+            font-weight: 500;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification i {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+
+        .finance-chart-container {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            height: 350px;
+            position: relative;
+        }
+
+        .finance-chart-container canvas {
+            max-height: 300px;
+        }
+
+        .finance-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .finance-item {
+            background: linear-gradient(135deg, var(--white) 0%, var(--light-color) 100%);
+            padding: 25px;
+            border-radius: var(--radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-top: 5px solid var(--primary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .finance-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .finance-item.income {
+            border-top-color: #4CAF50;
+        }
+
+        .finance-item.expense {
+            border-top-color: #F44336;
+        }
+
+        .finance-item.balance {
+            border-top-color: var(--secondary-color);
+        }
+
+        .finance-item h4 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .finance-item .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .finance-item.income .value {
+            color: #4CAF50;
+        }
+
+        .finance-item.expense .value {
+            color: #F44336;
+        }
+
+        .finance-item.balance .value {
+            color: var(--secondary-color);
+        }
+
+        .prayer-form {
+            background: linear-gradient(135deg, var(--white) 0%, var(--light-color) 100%);
+            padding: 30px;
+            border-radius: var(--radius);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .prayer-form h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .prayer-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .prayer-item {
+            background-color: var(--white);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--secondary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .prayer-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .prayer-item .name {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .prayer-item .request {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .prayer-item .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        .status-pending {
+            background-color: #FFEBEE;
+            color: #D32F2F;
+        }
+
+        .status-answered {
+            background-color: #E8F5E9;
+            color: #388E3C;
+        }
+
+        .louvor-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background-color: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .louvor-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .louvor-item .icon {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+            background-color: var(--light-color);
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .louvor-item .info h4 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .louvor-item .info p {
+            color: #666;
+        }
+
+        .louvor-item .actions {
+            margin-left: auto;
+        }
+
+        .daily-word {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, var(--white) 0%, var(--light-color) 100%);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .daily-word .verse {
+            font-size: 1.8rem;
+            font-style: italic;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .daily-word .reference {
+            font-weight: 600;
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+        }
+
+        .daily-word i {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .member-form {
+            background: linear-gradient(135deg, var(--white) 0%, var(--light-color) 100%);
+            padding: 30px;
+            border-radius: var(--radius);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .member-form h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .member-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .member-item {
+            background-color: var(--white);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--secondary-color);
+            transition: transform 0.3s ease;
+        }
+
+        .member-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .member-item .name {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .member-item .info {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .member-item .info p {
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .member-item .info i {
+            color: var(--secondary-color);
+            width: 16px;
+            text-align: center;
+        }
+
+        .member-item .date {
+            font-size: 0.9rem;
+            color: #888;
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .member-item .actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: var(--white);
+            text-align: center;
+            padding: 25px;
+            margin-top: 50px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        footer p {
+            margin-bottom: 10px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .social-links a {
+            color: var(--white);
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                border-bottom: 1px solid var(--accent-color);
+                border-radius: 0;
+            }
+            
+            .login-form {
+                flex-direction: column;
+            }
+            
+            .finance-summary {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .daily-word .verse {
+                font-size: 1.5rem;
+            }
+            
+            .leader-tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .leader-tab {
+                display: inline-block;
+            }
+            
+            .leader-panel-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .btn-close {
+                margin-left: 0;
+                margin-top: 15px;
+            }
+            
+            .finance-chart-container {
+                height: 250px;
+            }
+            
+            .member-item .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-church"></i> Igreja Conectar</h1>
+            <p>Ministério com Adolescentes</p>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="avisos">
+                <i class="fas fa-bullhorn"></i>
+                <span>Mural de Avisos</span>
+            </div>
+            <div class="tab" data-tab="louvores">
+                <i class="fas fa-music"></i>
+                <span>Louvores</span>
+            </div>
+            <div class="tab" data-tab="oracao">
+                <i class="fas fa-hands-praying"></i>
+                <span>Pedido de Oração</span>
+            </div>
+            <div class="tab" data-tab="financas">
+                <i class="fas fa-chart-pie"></i>
+                <span>Finanças</span>
+            </div>
+            <div class="tab" data-tab="palavra">
+                <i class="fas fa-book-bible"></i>
+                <span>Palavra Diária</span>
+            </div>
+            <div class="tab" data-tab="membros">
+                <i class="fas fa-users"></i>
+                <span>Novos Membros</span>
+            </div>
+        </div>
+
+        <!-- Conteúdo das Abas -->
+        <div id="avisos" class="tab-content active">
+            <h2><i class="fas fa-bullhorn"></i> Mural de Avisos</h2>
+            <div id="avisos-container">
+                <!-- Avisos serão carregados aqui -->
+            </div>
+        </div>
+
+        <div id="louvores" class="tab-content">
+            <h2><i class="fas fa-music"></i> Louvores</h2>
+            <div id="louvores-container">
+                <!-- Louvores serão carregados aqui -->
+            </div>
+        </div>
+
+        <div id="oracao" class="tab-content">
+            <h2><i class="fas fa-hands-praying"></i> Pedido de Oração</h2>
+            
+            <div class="prayer-form">
+                <h3><i class="fas fa-pray"></i> Envie seu pedido de oração</h3>
+                <form id="prayer-form">
+                    <div class="form-group">
+                        <label for="prayer-name">Seu nome</label>
+                        <input type="text" id="prayer-name" class="form-control" placeholder="Digite seu nome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prayer-request">Seu pedido</label>
+                        <textarea id="prayer-request" class="form-control" rows="3" placeholder="Descreva seu pedido de oração" required></textarea>
+                    </div>
+                    <button type="submit" class="btn">
+                        <i class="fas fa-paper-plane"></i> Enviar Pedido
+                    </button>
+                </form>
+            </div>
+            
+            <div id="prayers-container" class="prayer-list">
+                <!-- Pedidos de oração serão carregados aqui -->
+            </div>
+        </div>
+
+        <div id="financas" class="tab-content">
+            <h2><i class="fas fa-chart-pie"></i> Finanças</h2>
+            
+            <div class="finance-chart-container">
+                <canvas id="finance-chart"></canvas>
+            </div>
+            
+            <div class="finance-summary">
+                <div class="finance-item income">
+                    <h4><i class="fas fa-arrow-up"></i> Arrecadado</h4>
+                    <div class="value" id="total-income">R$ 0,00</div>
+                </div>
+                <div class="finance-item expense">
+                    <h4><i class="fas fa-arrow-down"></i> Despesas</h4>
+                    <div class="value" id="total-expenses">R$ 0,00</div>
+                </div>
+                <div class="finance-item balance">
+                    <h4><i class="fas fa-wallet"></i> Saldo</h4>
+                    <div class="value" id="balance">R$ 0,00</div>
+                </div>
+            </div>
+            
+            <div id="finance-records">
+                <!-- Registros financeiros serão carregados aqui -->
+            </div>
+        </div>
+
+        <div id="palavra" class="tab-content">
+            <h2><i class="fas fa-book-bible"></i> Palavra Diária</h2>
+            <div id="daily-word-container" class="daily-word">
+                <i class="fas fa-dove"></i>
+                <div class="verse">Carregando palavra diária...</div>
+                <div class="reference"></div>
+            </div>
+        </div>
+
+        <div id="membros" class="tab-content">
+            <h2><i class="fas fa-users"></i> Novos Membros</h2>
+            
+            <div class="empty-state">
+                <i class="fas fa-user-shield"></i>
+                <p>Apenas líderes podem cadastrar novos membros.</p>
+                <p>Entre em contato com um líder para adicionar um novo membro.</p>
+            </div>
+            
+            <div id="members-container" class="member-list">
+                <!-- Membros serão carregados aqui -->
+            </div>
+        </div>
+
+        <!-- Painel de Líderes -->
+        <div class="leader-login">
+            <h3><i class="fas fa-user-shield"></i> Acesso para Líderes</h3>
+            <div class="login-form">
+                <input type="password" id="leader-password" placeholder="Digite a senha" class="form-control">
+                <button id="leader-login-btn" class="btn">
+                    <i class="fas fa-sign-in-alt"></i> Entrar
+                </button>
+            </div>
+        </div>
+
+        <div id="leader-panel" class="leader-panel">
+            <div class="leader-panel-header">
+                <h2><i class="fas fa-tools"></i> Painel de Controle - Líderes</h2>
+                <button id="close-leader-panel" class="btn-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="leader-tabs">
+                <div class="leader-tab active" data-leader-tab="avisos">
+                    <i class="fas fa-bullhorn"></i> Avisos
+                </div>
+                <div class="leader-tab" data-leader-tab="louvores">
+                    <i class="fas fa-music"></i> Louvores
+                </div>
+                <div class="leader-tab" data-leader-tab="oracao">
+                    <i class="fas fa-hands-praying"></i> Oração
+                </div>
+                <div class="leader-tab" data-leader-tab="financas">
+                    <i class="fas fa-chart-pie"></i> Finanças
+                </div>
+                <div class="leader-tab" data-leader-tab="palavra">
+                    <i class="fas fa-book-bible"></i> Palavra
+                </div>
+                <div class="leader-tab" data-leader-tab="membros">
+                    <i class="fas fa-users"></i> Membros
+                </div>
+            </div>
+            
+            <div id="leader-avisos" class="leader-content active">
+                <div class="leader-section">
+                    <h4><i class="fas fa-bullhorn"></i> Gerenciar Avisos</h4>
+                    <form id="add-notice-form">
+                        <div class="form-group">
+                            <label for="notice-title">Título</label>
+                            <input type="text" id="notice-title" class="form-control" placeholder="Título do aviso" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="notice-content">Conteúdo</label>
+                            <textarea id="notice-content" class="form-control" rows="4" placeholder="Conteúdo do aviso" required></textarea>
+                        </div>
+                        <button type="submit" class="btn">
+                            <i class="fas fa-plus"></i> Adicionar Aviso
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div id="leader-louvores" class="leader-content">
+                <div class="leader-section">
+                    <h4><i class="fas fa-music"></i> Gerenciar Louvores</h4>
+                    <form id="add-worship-form">
+                        <div class="form-group">
+                            <label for="worship-title">Título</label>
+                            <input type="text" id="worship-title" class="form-control" placeholder="Título da música" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="worship-artist">Artista</label>
+                            <input type="text" id="worship-artist" class="form-control" placeholder="Nome do artista" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="worship-link">Link (YouTube, etc.)</label>
+                            <input type="text" id="worship-link" class="form-control" placeholder="https://youtube.com/...">
+                        </div>
+                        <button type="submit" class="btn">
+                            <i class="fas fa-plus"></i> Adicionar Louvor
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div id="leader-oracao" class="leader-content">
+                <div class="leader-section">
+                    <h4><i class="fas fa-hands-praying"></i> Pedidos de Oração</h4>
+                    <div id="leader-prayers">
+                        <!-- Pedidos de oração para líderes -->
+                    </div>
+                </div>
+            </div>
+            
+            <div id="leader-financas" class="leader-content">
+                <div class="leader-section">
+                    <h4><i class="fas fa-chart-pie"></i> Gerenciar Finanças</h4>
+                    <form id="add-finance-form">
+                        <div class="form-group">
+                            <label for="finance-desc">Descrição</label>
+                            <input type="text" id="finance-desc" class="form-control" placeholder="Descrição do registro" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="finance-value">Valor (R$)</label>
+                            <input type="number" id="finance-value" class="form-control" step="0.01" placeholder="0,00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="finance-type">Tipo</label>
+                            <select id="finance-type" class="form-control">
+                                <option value="income">Receita</option>
+                                <option value="expense">Despesa</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn">
+                            <i class="fas fa-plus"></i> Adicionar Registro
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div id="leader-palavra" class="leader-content">
+                <div class="leader-section">
+                    <h4><i class="fas fa-book-bible"></i> Palavra Diária</h4>
+                    <form id="add-daily-word-form">
+                        <div class="form-group">
+                            <label for="daily-word-text">Versículo</label>
+                            <textarea id="daily-word-text" class="form-control" rows="3" placeholder="Texto do versículo" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="daily-word-ref">Referência</label>
+                            <input type="text" id="daily-word-ref" class="form-control" placeholder="Ex: João 3:16" required>
+                        </div>
+                        <button type="submit" class="btn">
+                            <i class="fas fa-save"></i> Salvar Palavra
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div id="leader-membros" class="leader-content">
+                <div class="leader-section">
+                    <h4><i class="fas fa-users"></i> Cadastrar Novo Membro</h4>
+                    <form id="add-member-form">
+                        <div class="form-group">
+                            <label for="member-name">Nome completo</label>
+                            <input type="text" id="member-name" class="form-control" placeholder="Digite o nome completo" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="member-phone">Telefone</label>
+                            <input type="tel" id="member-phone" class="form-control" placeholder="(00) 00000-0000">
+                        </div>
+                        <div class="form-group">
+                            <label for="member-responsible">Responsável</label>
+                            <input type="text" id="member-responsible" class="form-control" placeholder="Nome do responsável">
+                        </div>
+                        <button type="submit" class="btn">
+                            <i class="fas fa-user-plus"></i> Cadastrar Membro
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="leader-section">
+                    <h4><i class="fas fa-list"></i> Membros Cadastrados</h4>
+                    <div id="leader-members">
+                        <!-- Membros para líderes -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2023 Igreja Conectar - Ministério com Adolescentes</p>
+        <p>Conectando jovens através da fé e comunidade</p>
+        <div class="social-links">
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+            <a href="#"><i class="fab fa-whatsapp"></i></a>
+        </div>
+    </footer>
+
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-message"></span>
+    </div>
+
+    <script>
+        // Configuração do Supabase
+        const supabaseUrl = 'https://zwwacrcdxfguawfiulpw.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3d2FjcmNkeGZndWF3Zml1bHB3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTU3ODA5MTIsImV4cCI6MjA3MTM1NjkxMn0.HPPnIIXW5xN7TgUpSQ-jG2GAEU_0JP4elNh43yfP9JA';
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+        // Variáveis globais
+        let isLeaderLoggedIn = false;
+        const leaderPassword = "lideres2024"; // Senha fixa para líderes
+        let financeChart = null;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Navegação entre abas
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    openTab(tabId);
+                });
+            });
+
+            // Navegação entre abas do painel de líderes
+            const leaderTabs = document.querySelectorAll('.leader-tab');
+            leaderTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-leader-tab');
+                    openLeaderTab(tabId);
+                });
+            });
+
+            // Login de líderes
+            document.getElementById('leader-login-btn').addEventListener('click', leaderLogin);
+            document.getElementById('leader-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    leaderLogin();
+                }
+            });
+
+            // Botão para fechar painel de líderes
+            document.getElementById('close-leader-panel').addEventListener('click', closeLeaderPanel);
+
+            // Formulários
+            document.getElementById('prayer-form').addEventListener('submit', addPrayerRequest);
+            document.getElementById('add-notice-form').addEventListener('submit', addNotice);
+            document.getElementById('add-worship-form').addEventListener('submit', addWorship);
+            document.getElementById('add-finance-form').addEventListener('submit', addFinanceRecord);
+            document.getElementById('add-daily-word-form').addEventListener('submit', addDailyWord);
+            document.getElementById('add-member-form').addEventListener('submit', addMember);
+
+            // Carregar dados iniciais
+            loadNotices();
+            loadWorships();
+            loadPrayerRequests();
+            loadFinanceData();
+            loadDailyWord();
+            loadMembers();
+        });
+
+        // Funções de navegação
+        function openTab(tabId) {
+            // Esconder todos os conteúdos de abas
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remover classe active de todas as abas
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Mostrar o conteúdo da aba selecionada
+            document.getElementById(tabId).classList.add('active');
+            
+            // Adicionar classe active à aba selecionada
+            document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
+        }
+
+        function openLeaderTab(tabId) {
+            // Esconder todos os conteúdos de abas do painel de líderes
+            const leaderContents = document.querySelectorAll('.leader-content');
+            leaderContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remover classe active de todas as abas do painel de líderes
+            const leaderTabs = document.querySelectorAll('.leader-tab');
+            leaderTabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Mostrar o conteúdo da aba selecionada
+            document.getElementById(`leader-${tabId}`).classList.add('active');
+            
+            // Adicionar classe active à aba selecionada
+            document.querySelector(`.leader-tab[data-leader-tab="${tabId}"]`).classList.add('active');
+        }
+
+        // Função de login de líderes
+        function leaderLogin() {
+            const password = document.getElementById('leader-password').value;
+            
+            if (password === leaderPassword) {
+                isLeaderLoggedIn = true;
+                document.getElementById('leader-panel').classList.add('active');
+                document.getElementById('leader-password').value = '';
+                showNotification('Login realizado com sucesso!', 'success');
+                
+                // Carregar dados específicos para líderes
+                loadLeaderPrayerRequests();
+                loadLeaderMembers();
+            } else {
+                showNotification('Senha incorreta!', 'error');
+            }
+        }
+
+        // Função para fechar o painel de líderes
+        function closeLeaderPanel() {
+            isLeaderLoggedIn = false;
+            document.getElementById('leader-panel').classList.remove('active');
+            showNotification('Sessão encerrada com sucesso!', 'info');
+        }
+
+        // Funções de notificação
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const messageElement = document.getElementById('notification-message');
+            const iconElement = notification.querySelector('i');
+            
+            messageElement.textContent = message;
+            
+            // Definir ícone e cor baseado no tipo
+            if (type === 'error') {
+                notification.style.background = 'linear-gradient(135deg, #F44336 0%, #D32F2F 100%)';
+                iconElement.className = 'fas fa-exclamation-circle';
+            } else if (type === 'success') {
+                notification.style.background = 'linear-gradient(135deg, #4CAF50 0%, #388E3C 100%)';
+                iconElement.className = 'fas fa-check-circle';
+            } else {
+                notification.style.background = 'linear-gradient(135deg, var(--secondary-color) 0%, #B8941F 100%)';
+                iconElement.className = 'fas fa-info-circle';
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+
+        // Funções para carregar dados do Supabase
+        async function loadNotices() {
+            try {
+                const { data, error } = await supabase
+                    .from('avisos')
+                    .select('*')
+                    .order('data_criacao', { ascending: false });
+                    
+                if (error) {
+                    console.error('Erro ao carregar avisos:', error);
+                    return;
+                }
+                
+                const container = document.getElementById('avisos-container');
+                container.innerHTML = '';
+                
+                if (data.length === 0) {
+                    container.innerHTML = '<div class="card"><p>Nenhum aviso no momento.</p></div>';
+                    return;
+                }
+                
+                data.forEach(notice => {
+                    const noticeElement = document.createElement('div');
+                    noticeElement.className = 'card';
+                    noticeElement.innerHTML = `
+                        <h3>${notice.titulo}</h3>
+                        <p>${notice.conteudo}</p>
+                        <div class="date">${new Date(notice.data_criacao).toLocaleDateString()}</div>
+                    `;
+                    container.appendChild(noticeElement);
+                });
+            } catch (err) {
+                console.error('Erro inesperado ao carregar avisos:', err);
+            }
+        }
+
+        async function loadWorships() {
+            try {
+                const { data, error } = await supabase
+                    .from('louvores')
+                    .select('*');
+                    
+                if (error) {
+                    console.error('Erro ao carregar louvores:', error);
+                    return;
+                }
+                
+                const container = document.getElementById('louvores-container');
+                container.innerHTML = '';
+                
+                if (data.length === 0) {
+                    container.innerHTML = '<div class="card"><p>Nenhum louvor cadastrado.</p></div>';
+                    return;
+                }
+                
+                data.forEach(worship => {
+                    const worshipElement = document.createElement('div');
+                    worshipElement.className = 'louvor-item';
+                    worshipElement.innerHTML = `
+                        <div class="icon"><i class="fas fa-music"></i></div>
+                        <div class="info">
+                            <h4>${worship.titulo}</h4>
+                            <p>${worship.artista}</p>
+                        </div>
+                        <div class="actions">
+                            ${worship.link ? `<a href="${worship.link}" target="_blank" class="btn btn-secondary"><i class="fas fa-play"></i> Ouvir</a>` : ''}
+                        </div>
+                    `;
+                    container.appendChild(worshipElement);
+                });
+            } catch (err) {
+                console.error('Erro inesperado ao carregar louvores:', err);
+            }
+        }
+
+        async function loadPrayerRequests() {
+            try {
+                const { data, error } = await supabase
+                    .from('pedidos_oracao')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                    
+                if (error) {
+                    console.error('Erro ao carregar pedidos de oração:', error);
+                    return;
+                }
+                
+                const container = document.getElementById('prayers-container');
+                container.innerHTML = '';
+                
+                if (data.length === 0) {
+                    container.innerHTML = '<div class="card"><p>Nenhum pedido de oração no momento.</p></div>';
+                    return;
+                }
+                
+                data.forEach(prayer => {
+                    const prayerElement = document.createElement('div');
+                    prayerElement.className = 'prayer-item';
+                    prayerElement.innerHTML = `
+                        <div class="name">${prayer.nome}</div>
+                        <div class="request">${prayer.pedido}</div>
+                        <div class="status ${prayer.status === 'respondido' ? 'status-answered' : 'status-pending'}">
+                            ${prayer.status === 'respondido' ? 'Respondido' : 'Pendente'}
+                        </div>
+                    `;
+                    container.appendChild(prayerElement);
+                });
+            } catch (err) {
+                console.error('Erro inesperado ao carregar pedidos de oração:', err);
+            }
+        }
+
+        async function loadFinanceData() {
+            try {
+                const { data, error } = await supabase
+                    .from('financas')
+                    .select('*');
+                    
+                if (error) {
+                    console.error('Erro ao carregar dados financeiros:', error);
+                    return;
+                }
+                
+                let totalIncome = 0;
+                let totalExpenses = 0;
+                
+                data.forEach(record => {
+                    if (record.tipo === 'income') {
+                        totalIncome += parseFloat(record.valor);
+                    } else {
+                        totalExpenses += parseFloat(record.valor);
+                    }
+                });
+                
+                const balance = totalIncome - totalExpenses;
+                
+                document.getElementById('total-income').textContent = `R$ ${totalIncome.toFixed(2)}`;
+                document.getElementById('total-expenses').textContent = `R$ ${totalExpenses.toFixed(2)}`;
+                document.getElementById('balance').textContent = `R$ ${balance.toFixed(2)}`;
+                
+                // Atualizar gráfico com Chart.js
+                updateFinanceChart(totalIncome, totalExpenses);
+                
+                // Carregar registros financeiros
+                const recordsContainer = document.getElementById('finance-records');
+                recordsContainer.innerHTML = '';
+                
+                if (data.length === 0) {
+                    recordsContainer.innerHTML = '<div class="card"><p>Nenhum registro financeiro.</p></div>';
+                    return;
+                }
+                
+                data.forEach(record => {
+                    const recordElement = document.createElement('div');
+                    recordElement.className = 'card';
+                    recordElement.innerHTML = `
+                        <h3>${record.descricao}</h3>
+                        <p>Valor: R$ ${parseFloat(record.valor).toFixed(2)}</p>
+                        <p>Data: ${new Date(record.data).toLocaleDateString()}</p>
+                        <p>Tipo: ${record.tipo === 'income' ? 'Receita' : 'Despesa'}</p>
+                    `;
+                    recordsContainer.appendChild(recordElement);
+                });
+            } catch (err) {
+                console.error('Erro inesperado ao carregar dados financeiros:', err);
+            }
+        }
+
+        function updateFinanceChart(income, expenses) {
+            try {
+                const ctx = document.getElementById('finance-chart').getContext('2d');
+                
+                // Destruir gráfico existente se houver
+                if (financeChart) {
+                    financeChart.destroy();
+                }
+                
+                financeChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Receitas', 'Despesas'],
+                        datasets: [{
+                            data: [income, expenses],
+                            backgroundColor: [
+                                '#4CAF50',
+                                '#F44336'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    font: {
+                                        family: 'Poppins',
+                                        size: 14
+                                    },
+                                    padding: 20
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = `R$ ${context.raw.toFixed(2)}`;
+                                        return `${label}: ${value}`;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '60%'
+                    }
+                });
+            } catch (err) {
+                console.error('Erro ao atualizar gráfico financeiro:', err);
+            }
+        }
+
+        async function loadDailyWord() {
+            try {
+                const hoje = new Date().toISOString().split('T')[0];
+                const { data, error } = await supabase
+                    .from('palavra_diaria')
+                    .select('*')
+                    .eq('data', hoje)
+                    .single();
+                    
+                if (error && error.code !== 'PGRST116') { // PGRST116 = não encontrado
+                    console.error('Erro ao carregar palavra diária:', error);
+                    return;
+                }
+                
+                const container = document.getElementById('daily-word-container');
+                
+                if (data) {
+                    container.innerHTML = `
+                        <i class="fas fa-dove"></i>
+                        <div class="verse">${data.texto}</div>
+                        <div class="reference">${data.referencia}</div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <i class="fas fa-dove"></i>
+                        <div class="verse">Nenhuma palavra definida para hoje.</div>
+                        <div class="reference"></div>
+                    `;
+                }
+            } catch (err) {
+                console.error('Erro inesperado ao carregar palavra diária:', err);
+            }
+        }
+
+        async function loadMembers() {
+            try {
+                const { data, error } = await supabase
+                    .from('novos_membros')
+                    .select('*')
+                    .order('data_cadastro', { ascending: false });
+                    
+                if (error) {
+                    console.error('Erro ao carregar membros:', error);
+                    return;
+                }
+                
+                const container = document.getElementById('members-container');
+                container.innerHTML = '';
+                
+                if (data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><p>Nenhum membro cadastrado.</p></div>';
+                    return;
+                }
+                
+                data.forEach(member => {
+                    const memberElement = document.createElement('div');
+                    memberElement.className = 'member-item';
+                    memberElement.innerHTML = `
+                        <div class="name">${member.nome}</div>
+                        <div class="info">
+                            ${member.telefone ? `<p><i class="fas fa-phone"></i> ${member.telefone}</p>` : ''}
+                            ${member.responsavel ? `<p><i class="fas fa-user"></i> ${member.responsavel}</p>` : ''}
+                        </div>
+                        <div class="date">${new Date(member.data_cadastro).toLocaleDateString()}</div>
+                    `;
+                    container.appendChild(memberElement);
+                });
+            } catch (err) {
+                console.error('Erro inesperado ao carregar membros:', err);
+            }
+        }
+
+        async function loadLeaderPrayerRequests() {
+            try {
+                const { data, error } = await supabase
+                    .from('pedidos_oracao')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                    
+                if (error) {
+                    console.error('Erro ao carregar pedidos de oração:', error);
+                    return;
+                }
+                
+                const container = document.getElementById('leader-prayers');
+                container.innerHTML = '';
+                
+                if (data.length === 0) {
+                    container.innerHTML = '<p>Nenhum pedido de oração no momento.</p>';
+                    return;
+                }
+                
+                data.forEach(prayer => {
+                    const prayerElement = document.createElement('div');
+                    prayerElement.className = 'prayer-item';
+                    prayerElement.innerHTML = `
+                        <div class="name">${prayer.nome}</div>
+                        <div class="request">${prayer.pedido}</div>
+                        <div class="status ${prayer.status === 'respondido' ? 'status-answered' : 'status-pending'}">
+                            ${prayer.status === 'respondido' ? 'Respondido' : 'Pendente'}
+                        </div>
+                        ${prayer.status === 'pendente' ? `<button class="btn btn-secondary" onclick="markAsAnswered(${prayer.id})">Marcar como Respondido</button>` : ''}
+                    `;
+                    container.appendChild(prayerElement);
+                });
+            } catch (err) {
+                console.error('Erro inesperado ao carregar pedidos de oração para líderes:', err);
+            }
+        }
+
+        async function loadLeaderMembers() {
+            try {
+                const { data, error } = await supabase
+                    .from('novos_membros')
+                    .select('*')
+                    .order('data_cadastro', { ascending: false });
+                    
+                if (error) {
+                    console.error('Erro ao carregar membros:', error);
+                    return;
+                }
+                
+                const container = document.getElementById('leader-members');
+                container.innerHTML = '';
+                
+                if (data.length === 0) {
+                    container.innerHTML = '<p>Nenhum membro cadastrado.</p>';
+                    return;
+                }
+                
+                data.forEach(member => {
+                    const memberElement = document.createElement('div');
+                    memberElement.className = 'member-item';
+                    memberElement.innerHTML = `
+                        <div class="name">${member.nome}</div>
+                        <div class="info">
+                            ${member.telefone ? `<p><i class="fas fa-phone"></i> ${member.telefone}</p>` : ''}
+                            ${member.responsavel ? `<p><i class="fas fa-user"></i> ${member.responsavel}</p>` : ''}
+                        </div>
+                        <div class="date">${new Date(member.data_cadastro).toLocaleDateString()}</div>
+                        <div class="actions">
+                            <button class="btn btn-danger" onclick="deleteMember(${member.id})">
+                                <i class="fas fa-trash"></i> Excluir
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(memberElement);
+                });
+            } catch (err) {
+                console.error('Erro inesperado ao carregar membros para líderes:', err);
+            }
+        }
+
+        // Funções para adicionar dados
+        async function addNotice(e) {
+            e.preventDefault();
+            
+            if (!isLeaderLoggedIn) {
+                showNotification('Você precisa estar logado como líder!', 'error');
+                return;
+            }
+            
+            try {
+                const titulo = document.getElementById('notice-title').value;
+                const conteudo = document.getElementById('notice-content').value;
+                
+                const { data, error } = await supabase
+                    .from('avisos')
+                    .insert([{ titulo, conteudo }]);
+                    
+                if (error) {
+                    console.error('Erro ao adicionar aviso:', error);
+                    showNotification('Erro ao adicionar aviso!', 'error');
+                    return;
+                }
+                
+                showNotification('Aviso adicionado com sucesso!', 'success');
+                document.getElementById('add-notice-form').reset();
+                loadNotices();
+            } catch (err) {
+                console.error('Erro inesperado ao adicionar aviso:', err);
+                showNotification('Erro inesperado ao adicionar aviso!', 'error');
+            }
+        }
+
+        async function addWorship(e) {
+            e.preventDefault();
+            
+            if (!isLeaderLoggedIn) {
+                showNotification('Você precisa estar logado como líder!', 'error');
+                return;
+            }
+            
+            try {
+                const titulo = document.getElementById('worship-title').value;
+                const artista = document.getElementById('worship-artist').value;
+                const link = document.getElementById('worship-link').value;
+                
+                const { data, error } = await supabase
+                    .from('louvores')
+                    .insert([{ titulo, artista, link }]);
+                    
+                if (error) {
+                    console.error('Erro ao adicionar louvor:', error);
+                    showNotification('Erro ao adicionar louvor!', 'error');
+                    return;
+                }
+                
+                showNotification('Louvor adicionado com sucesso!', 'success');
+                document.getElementById('add-worship-form').reset();
+                loadWorships();
+            } catch (err) {
+                console.error('Erro inesperado ao adicionar louvor:', err);
+                showNotification('Erro inesperado ao adicionar louvor!', 'error');
+            }
+        }
+
+        async function addPrayerRequest(e) {
+            e.preventDefault();
+            
+            try {
+                const nome = document.getElementById('prayer-name').value;
+                const pedido = document.getElementById('prayer-request').value;
+                
+                const { data, error } = await supabase
+                    .from('pedidos_oracao')
+                    .insert([{ nome, pedido, status: 'pendente' }]);
+                    
+                if (error) {
+                    console.error('Erro ao enviar pedido de oração:', error);
+                    showNotification('Erro ao enviar pedido!', 'error');
+                    return;
+                }
+                
+                showNotification('Pedido enviado com sucesso!', 'success');
+                document.getElementById('prayer-form').reset();
+                loadPrayerRequests();
+            } catch (err) {
+                console.error('Erro inesperado ao enviar pedido de oração:', err);
+                showNotification('Erro inesperado ao enviar pedido!', 'error');
+            }
+        }
+
+        async function addFinanceRecord(e) {
+            e.preventDefault();
+            
+            if (!isLeaderLoggedIn) {
+                showNotification('Você precisa estar logado como líder!', 'error');
+                return;
+            }
+            
+            try {
+                const descricao = document.getElementById('finance-desc').value;
+                const valor = document.getElementById('finance-value').value;
+                const tipo = document.getElementById('finance-type').value;
+                const data = new Date().toISOString().split('T')[0];
+                
+                const { data: result, error } = await supabase
+                    .from('financas')
+                    .insert([{ descricao, valor, tipo, data }]);
+                    
+                if (error) {
+                    console.error('Erro ao adicionar registro financeiro:', error);
+                    showNotification('Erro ao adicionar registro!', 'error');
+                    return;
+                }
+                
+                showNotification('Registro adicionado com sucesso!', 'success');
+                document.getElementById('add-finance-form').reset();
+                loadFinanceData();
+            } catch (err) {
+                console.error('Erro inesperado ao adicionar registro financeiro:', err);
+                showNotification('Erro inesperado ao adicionar registro!', 'error');
+            }
+        }
+
+        async function addDailyWord(e) {
+            e.preventDefault();
+            
+            if (!isLeaderLoggedIn) {
+                showNotification('Você precisa estar logado como líder!', 'error');
+                return;
+            }
+            
+            try {
+                const texto = document.getElementById('daily-word-text').value;
+                const referencia = document.getElementById('daily-word-ref').value;
+                const data = new Date().toISOString().split('T')[0];
+                
+                // Verificar se já existe uma palavra para hoje
+                const { data: existingWord, error: fetchError } = await supabase
+                    .from('palavra_diaria')
+                    .select('*')
+                    .eq('data', data);
+                    
+                if (fetchError) {
+                    console.error('Erro ao verificar palavra diária:', fetchError);
+                    showNotification('Erro ao verificar palavra diária!', 'error');
+                    return;
+                }
+                
+                if (existingWord.length > 0) {
+                    // Atualizar palavra existente
+                    const { error } = await supabase
+                        .from('palavra_diaria')
+                        .update({ texto, referencia })
+                        .eq('id', existingWord[0].id);
+                        
+                    if (error) {
+                        console.error('Erro ao atualizar palavra diária:', error);
+                        showNotification('Erro ao atualizar palavra!', 'error');
+                        return;
+                    }
+                    
+                    showNotification('Palavra diária atualizada com sucesso!', 'success');
+                } else {
+                    // Inserir nova palavra
+                    const { error } = await supabase
+                        .from('palavra_diaria')
+                        .insert([{ texto, referencia, data }]);
+                        
+                    if (error) {
+                        console.error('Erro ao adicionar palavra diária:', error);
+                        showNotification('Erro ao adicionar palavra!', 'error');
+                        return;
+                    }
+                    
+                    showNotification('Palavra diária adicionada com sucesso!', 'success');
+                }
+                
+                document.getElementById('add-daily-word-form').reset();
+                loadDailyWord();
+            } catch (err) {
+                console.error('Erro inesperado ao salvar palavra diária:', err);
+                showNotification('Erro inesperado ao salvar palavra diária!', 'error');
+            }
+        }
+
+        async function addMember(e) {
+            e.preventDefault();
+            
+            if (!isLeaderLoggedIn) {
+                showNotification('Você precisa estar logado como líder!', 'error');
+                return;
+            }
+            
+            try {
+                const nome = document.getElementById('member-name').value;
+                const telefone = document.getElementById('member-phone').value;
+                const responsavel = document.getElementById('member-responsible').value;
+                
+                console.log('Tentando cadastrar membro:', { nome, telefone, responsavel });
+                
+                const { data, error } = await supabase
+                    .from('novos_membros')
+                    .insert([{ 
+                        nome, 
+                        telefone: telefone || null, 
+                        responsavel: responsavel || null 
+                    }]);
+                    
+                if (error) {
+                    console.error('Erro ao cadastrar membro:', error);
+                    showNotification('Erro ao cadastrar membro: ' + error.message, 'error');
+                    return;
+                }
+                
+                console.log('Membro cadastrado com sucesso:', data);
+                showNotification('Membro cadastrado com sucesso!', 'success');
+                document.getElementById('add-member-form').reset();
+                loadMembers();
+                loadLeaderMembers();
+            } catch (err) {
+                console.error('Erro inesperado ao cadastrar membro:', err);
+                showNotification('Erro inesperado ao cadastrar membro: ' + err.message, 'error');
+            }
+        }
+
+        // Função para marcar pedido como respondido
+        async function markAsAnswered(id) {
+            try {
+                const { error } = await supabase
+                    .from('pedidos_oracao')
+                    .update({ status: 'respondido' })
+                    .eq('id', id);
+                    
+                if (error) {
+                    console.error('Erro ao atualizar pedido:', error);
+                    showNotification('Erro ao atualizar pedido!', 'error');
+                    return;
+                }
+                
+                showNotification('Pedido marcado como respondido!', 'success');
+                loadLeaderPrayerRequests();
+                loadPrayerRequests();
+            } catch (err) {
+                console.error('Erro inesperado ao marcar pedido como respondido:', err);
+                showNotification('Erro inesperado ao atualizar pedido!', 'error');
+            }
+        }
+
+        // Função para excluir membro
+        async function deleteMember(id) {
+            if (confirm('Tem certeza que deseja excluir este membro?')) {
+                try {
+                    const { error } = await supabase
+                        .from('novos_membros')
+                        .delete()
+                        .eq('id', id);
+                        
+                    if (error) {
+                        console.error('Erro ao excluir membro:', error);
+                        showNotification('Erro ao excluir membro!', 'error');
+                        return;
+                    }
+                    
+                    showNotification('Membro excluído com sucesso!', 'success');
+                    loadLeaderMembers();
+                    loadMembers();
+                } catch (err) {
+                    console.error('Erro inesperado ao excluir membro:', err);
+                    showNotification('Erro inesperado ao excluir membro!', 'error');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
